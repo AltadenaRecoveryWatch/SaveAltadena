@@ -64,7 +64,7 @@
   <p>Enter your address, or any Altadena lot you care about. We check County records for lot size and whether a building is on record.</p>
   <label for="addr">Street address</label>
   <div class="lookup">
-    <input type="text" id="addr" name="addr" autocomplete="street-address" placeholder="e.g. 1661 E Mendocino St">
+    <input type="text" id="addr" name="addr" autocomplete="street-address">
     <button type="button" class="btn brick" id="lookupBtn">Look up</button>
   </div>
   <div class="result" id="lookupResult" aria-live="polite"></div>
@@ -132,7 +132,7 @@
 </div>
 
 <footer><div class="wrap">
-  <strong>Altadena Recovery Watch</strong> — a network of Altadena residents and organizations: Altadena Heritage, Altadena Historical Society, Save Altadena, Sustainable Community Development Corporation, Greenline Housing, Altadena Community Land Trust, and Altadena Tenants’ Union. Informal community group; not a nonprofit; no payments are processed on this site. Advocacy material — not legal advice.<br><br>
+  <strong>Altadena Recovery Watch</strong> — a network of Altadena residents and organizations. Informal community group; not a nonprofit; no payments are processed on this site. Advocacy material — not legal advice.<br><br>
   <a href="index.html">Home</a> · <a href="ab1751.html">AB 1751</a> · <a href="write.html">Write a Letter</a> · <a href="whoarewe.html">About</a> · <a href="sb1090-won.html">What we won: SB 1090</a> · <a href="press.html">Press</a> · <a href="#signup">Join the list</a> · <a href="mailto:hello@altadenarecoverywatch.com">hello@altadenarecoverywatch.com</a>
 </div></footer>
 
@@ -411,25 +411,64 @@ function fetchJson(url) {
   });
 }
 
-function lookup() {
-  var raw = $('addr').value.trim();
-  if (!raw) { renderMsg('Type a street address first, or skip this step.'); return; }
+var PARCEL_SEARCH = 'https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0/query?f=json&returnGeometry=false&outFields=SitusFullAddress,APN,UseDescription,Roll_ImpValue,Shape.STArea()&where=';
+var DIRS = {N:1,S:1,E:1,W:1,NORTH:1,SOUTH:1,EAST:1,WEST:1};
+var SUFFIX = {ST:1,STREET:1,AVE:1,AV:1,AVENUE:1,DR:1,DRIVE:1,RD:1,ROAD:1,BLVD:1,BOULEVARD:1,LN:1,LANE:1,PL:1,PLACE:1,CT:1,COURT:1,WAY:1,CIR:1,CIRCLE:1,TER:1,TERRACE:1,PKWY:1,TRL:1,TRAIL:1};
+function parseAddr(raw) {
+  var first = raw.split(',')[0].toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  var parts = first.split(' ');
+  if (!parts.length || !/^\d+[A-Z]?$/.test(parts[0])) return null;
+  var num = parts.shift().replace(/[A-Z]$/, '');
+  if (parts.length && DIRS[parts[0]]) parts.shift();
+  var stop = parts.length;
+  for (var i = 1; i < parts.length; i++) { if (SUFFIX[parts[i]] || parts[i] === 'APT' || parts[i] === 'UNIT') { stop = i; break; } }
+  var name = parts.slice(0, stop).join(' ');
+  if (!name) return null;
+  return { num: num, name: name };
+}
+function searchParcelByAddress(a, loose) {
+  var nm = a.name.replace(/'/g, '');
+  var w = "SitusHouseNo='" + a.num.replace(/'/g, '') + "' AND SitusStreet LIKE '" + (loose ? '%' : '') + nm + "%' AND SitusCity LIKE 'ALTADENA%'";
+  return fetchJson(PARCEL_SEARCH + encodeURIComponent(w));
+}
+function bestOf(json) {
+  if (!json || !json.features || !json.features.length) return null;
+  var f = json.features.slice().sort(function (x, y) {
+    return (y.attributes['Shape.STArea()'] || 0) - (x.attributes['Shape.STArea()'] || 0);
+  })[0];
+  return parseParcel({ features: [f] });
+}
+function geocodeFallback(raw) {
   var q = raw.indexOf(',') === -1 ? raw + ', Altadena, CA' : raw;
-  var btn = $('lookupBtn');
-  btn.disabled = true; btn.textContent = 'Looking up…';
-  lot = null;
-  fetchJson(NOMINATIM + encodeURIComponent(q)).then(function (res) {
+  return fetchJson(NOMINATIM + encodeURIComponent(q)).then(function (res) {
     if (!res || !res.length) { var e = new Error('nogeo'); e.kind = 'nogeo'; throw e; }
     var lat = parseFloat(res[0].lat), lon = parseFloat(res[0].lon);
     return fetchJson(PARCEL + '&geometry=' + encodeURIComponent(lon + ',' + lat) + '&inSR=4326');
   }).then(function (json) {
     var p = parseParcel(json);
     if (!p) { var e = new Error('noparcel'); e.kind = 'noparcel'; throw e; }
+    return p;
+  });
+}
+function lookup() {
+  var raw = $('addr').value.trim();
+  if (!raw) { renderMsg('Type a street address first, or skip this step.'); return; }
+  var btn = $('lookupBtn');
+  btn.disabled = true; btn.textContent = 'Looking up…';
+  lot = null;
+  var a = parseAddr(raw);
+  var chain = a
+    ? searchParcelByAddress(a, false).then(function (j) {
+        var p = bestOf(j); if (p) return p;
+        return searchParcelByAddress(a, true).then(function (j2) { return bestOf(j2) || geocodeFallback(raw); });
+      }).catch(function (e) { if (e && e.kind) throw e; return geocodeFallback(raw); })
+    : geocodeFallback(raw);
+  chain.then(function (p) {
     lot = p;
     renderLot(p);
     save();
   }).catch(function (e) {
-    if (e && e.kind === 'nogeo') renderMsg('We couldn’t find that address. Check the spelling, or add the city (for example, “1661 E Mendocino St, Altadena”). You can also skip this step and keep going.');
+    if (e && e.kind === 'nogeo') renderMsg('We couldn’t find that address in Altadena. Check the house number and street name, or skip this step and keep going.');
     else if (e && e.kind === 'noparcel') renderMsg('We found the address but no LA County parcel there. It may be outside LA County. You can skip this step and keep going.');
     else renderMsg('The lookup isn’t working right now, possibly a network problem. You can skip this step and keep going. Your letters will still be strong.');
     save();
@@ -437,6 +476,9 @@ function lookup() {
     btn.disabled = false; btn.textContent = 'Look up';
   });
 }
+document.addEventListener('keydown', function (ev) {
+  if (ev.key === 'Enter' && ev.target && ev.target.id === 'addr') { ev.preventDefault(); lookup(); }
+});
 
 function addrBlock(label, value) {
   var p = el('p', { 'class': 'addr' });
