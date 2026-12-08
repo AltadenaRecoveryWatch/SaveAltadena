@@ -456,7 +456,7 @@ function lookup() {
     save();
   }).catch(function (e) {
     if (e && e.kind === 'nogeo') renderMsg('We couldn’t find that address in Altadena. Check the house number and street name, or skip this step and keep going.');
-    else if (e && e.kind === 'noparcel') renderMsg('We found the address but no LA County parcel there. It may be outside LA County. You can skip this step and keep going.');
+    else if (e && e.kind === 'noparcel') renderMsg('We couldn’t match that address to a County parcel. Check the house number and street, or skip this step and keep going.');
     else renderMsg('The lookup isn’t working right now, possibly a network problem. You can skip this step and keep going. Your letter will still be strong.');
     save();
   }).then(function () {
