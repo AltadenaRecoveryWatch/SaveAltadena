@@ -49,9 +49,26 @@
 
 <section><div class="wrap">
   <h2>Did you call?</h2>
-  <p>Tap below to let us know, so we can count the calls. It opens a one-line email to us — just hit send.</p>
-  <div class="cta"><a class="btn red big" href="mailto:hello@altadenarecoverywatch.com?subject=I%20called%20about%20AB%201751&amp;body=I%20called%3A%20%20Barger%20%2F%20P%C3%A9rez%20%2F%20Harabedian%20(delete%20any%20you%20didn%27t%20reach)">✅ I called</a> <a class="btn ghost" href="write.html">✍ Send your letter too</a></div>
+  <p>Tap once when you're done so we can count the calls.</p>
+  <p class="callcount" id="callCount" style="font-size:22px;font-weight:700;color:var(--brick);min-height:30px;"></p>
+  <div class="cta"><button class="btn red big" id="calledBtn" type="button">✅ I called</button> <a class="btn ghost" href="write.html">✍ Send your letter too</a></div>
 </div></section>
+<script>
+(function(){
+  var API='https://abacus.jasoncameron.dev', KEY='altadenarecoverywatch/ab1751-calls';
+  var btn=document.getElementById('calledBtn'), out=document.getElementById('callCount');
+  function show(n){ if(typeof n==='number' && n>0) out.textContent=n.toLocaleString()+(n===1?' call':' calls')+' made so far'; }
+  function done(){ btn.disabled=true; btn.textContent='✅ Thank you — your call is counted'; }
+  var already=false; try{ already=localStorage.getItem('arw_ab1751_called')==='1'; }catch(e){}
+  if(already) done();
+  fetch(API+'/get/'+KEY).then(function(r){return r.json();}).then(function(d){show(d.value);}).catch(function(){});
+  btn.addEventListener('click',function(){
+    done();
+    try{ localStorage.setItem('arw_ab1751_called','1'); }catch(e){}
+    fetch(API+'/hit/'+KEY).then(function(r){return r.json();}).then(function(d){show(d.value);}).catch(function(){});
+  });
+})();
+</script>
 
 <footer><div class="wrap">
   <strong>Altadena Recovery Watch</strong> — a network of Altadena residents and organizations. Informal community group; not a nonprofit; no payments are processed on this site. Advocacy material — not legal advice.<br><br>
