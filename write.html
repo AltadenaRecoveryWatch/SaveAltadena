@@ -4,23 +4,522 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Write a letter | Altadena Recovery Watch</title>
+<meta name="description" content="Write a short letter about AB 1751 in a few minutes. Check what could go on your lot, tell us about your street, and send it from your own email.">
 <link rel="stylesheet" href="arw.css">
 <link rel="stylesheet" href="arw-nav.css">
+<style>
+.lw label,.lw legend{display:block;font-weight:700;font-size:15px;margin:14px 0 5px;color:var(--ink);}
+.lw .hint{font-weight:400;color:#6b5a52;font-size:13.5px;}
+.lw input[type=text],.lw input[type=email],.lw select,.lw textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid #cdb9b0;border-radius:8px;background:#fff;color:var(--ink);}
+.lw textarea{line-height:1.5;}
+.lw input:focus,.lw select:focus,.lw textarea:focus{outline:3px solid #f0b79f;border-color:var(--coral);}
+.lw .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.lw .btn{min-height:44px;font-size:16px;}
+.lw .btn[disabled]{opacity:.6;cursor:wait;}
+.lw .btn.line{background:#fff;color:var(--brick);border:1.5px solid var(--brick);}
+.lw .lookup{display:flex;gap:10px;align-items:stretch;}
+.lw .lookup input{flex:1;}
+.lw .checks{border:0;padding:0;margin:0;}
+.lw .check{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;margin:6px 0;border:1.5px solid #e3d2ca;border-radius:8px;background:#fff;cursor:pointer;font-weight:400;font-size:16px;}
+.lw .check input{width:22px;height:22px;flex:none;accent-color:var(--coral);margin:0;}
+.lw .check:has(input:checked){border-color:var(--coral);background:#fdf3ee;}
+.lw .result{margin-top:12px;}
+.lw .result .big{font-size:19px;color:var(--brick);font-weight:700;margin-bottom:6px;}
+.lw .result dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px;margin:8px 0;}
+.lw .result dt{color:#6b5a52;}
+.lw .result dd{margin:0;}
+.lw .msg{background:#fff7e0;border:1px solid #ecd48a;border-radius:8px;padding:10px 12px;font-size:15px;}
+.lw .fine{font-size:14px;color:#4a3a34;margin-top:10px;}
+.lw .letter{background:#fff;border:1px solid #e3d2ca;border-top:4px solid var(--coral);border-radius:10px;padding:14px 16px;margin:14px 0;}
+.lw .letter h3{margin-top:0;}
+.lw .addr{font-size:14.5px;margin:2px 0;word-break:break-word;}
+.lw .addr b{font-weight:700;}
+.lw .letter textarea{min-height:300px;margin-top:8px;}
+.lw .sendrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+.lw .status{font-size:14px;color:var(--green);min-height:20px;margin-top:6px;}
+.lw .stepnum{display:inline-block;background:var(--navy);color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-size:15px;margin-right:8px;font-weight:700;}
+.lw .reset{background:none;border:0;color:var(--coral);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:44px;padding:0 4px;}
+@media(max-width:720px){
+  .lw .row{grid-template-columns:1fr;}
+  .lw .lookup{flex-direction:column;}
+  .lw .sendrow .btn{flex:1 1 100%;text-align:center;}
+}
+</style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="index.html">ALTADENA RECOVERY WATCH</a>
   <span><a class="lk" href="index.html">Home</a><a class="lk" href="ab1751.html">AB 1751</a><a class="lk on" href="write.html">Write a Letter</a><a class="lk" href="whoarewe.html">About</a><span class="navdrop" tabindex="0"><span class="navtrig">More ▾</span><span class="navmenu"><a href="sb1090-won.html">What we won: SB 1090</a><a href="our-stance.html">Our Stance</a><a href="altadena_lots_map.html">The Map</a><a href="myth-vs-fact.html">Myth vs. Fact</a><a href="disaster-capitalism.html">What is Disaster Capitalism?</a><a href="tools.html">Tools</a><a href="press.html">Press</a></span></span><a class="lk" href="index.html#signup">Join</a></span>
 </div></nav>
+
 <div class="hero"><div class="wrap">
   <h1>Write your letter</h1>
-  <p>Our letter tool opens here soon.</p>
+  <p>Four short steps. We write two letters from your answers, one to the State and one to LA County. You read them, change anything you like, and send them from your own email.</p>
 </div></div>
-<section class="t2"><div class="wrap">
-  <p>Join the list and we'll send you the link as soon as it's ready.</p>
+
+<div class="lw">
+
+<section class="t2" id="step1"><div class="wrap">
+  <h2><span class="stepnum">1</span>What could go on this lot?</h2>
+  <p>Enter your address, or any Altadena lot you care about. We check County records for lot size and whether a building is on record.</p>
+  <label for="addr">Street address</label>
+  <div class="lookup">
+    <input type="text" id="addr" name="addr" autocomplete="street-address" placeholder="e.g. 1661 E Mendocino St">
+    <button type="button" class="btn brick" id="lookupBtn">Look up</button>
+  </div>
+  <div class="result" id="lookupResult" aria-live="polite"></div>
+  <p class="fine"><a href="#step2">Skip this step</a> if you would rather not look up a lot. Your letters still work.</p>
+</div></section>
+
+<section class="t1" id="step2"><div class="wrap">
+  <h2><span class="stepnum">2</span>What does your street lack?</h2>
+  <p>Check anything that fits.</p>
+  <fieldset class="checks" id="issues">
+    <legend class="sub" style="font-weight:400;margin:0 0 4px;">Street conditions</legend>
+    <label class="check"><input type="checkbox" name="issue" value="sidewalks"> No sidewalks</label>
+    <label class="check"><input type="checkbox" name="issue" value="lights"> No streetlights</label>
+    <label class="check"><input type="checkbox" name="issue" value="curbs"> No curbs or gutters</label>
+    <label class="check"><input type="checkbox" name="issue" value="narrow"> Narrow street (fire trucks or two cars can't pass easily)</label>
+    <label class="check"><input type="checkbox" name="issue" value="septic"> Home is on septic, not sewer</label>
+    <label class="check"><input type="checkbox" name="issue" value="water"> Low water pressure or no hydrant nearby</label>
+    <label class="check"><input type="checkbox" name="issue" value="damaged"> Street or utilities still damaged from the fire</label>
+    <label class="check"><input type="checkbox" name="issue" value="parking"> Already heavy parking or traffic</label>
+  </fieldset>
+  <label for="other">Anything else about your street? <span class="hint">(optional)</span></label>
+  <textarea id="other" name="other" rows="3"></textarea>
+</div></section>
+
+<section class="t2" id="step3"><div class="wrap">
+  <h2><span class="stepnum">3</span>About you</h2>
+  <div class="row">
+    <div><label for="first">First name</label><input type="text" id="first" name="first" autocomplete="given-name"></div>
+    <div><label for="last">Last name</label><input type="text" id="last" name="last" autocomplete="family-name"></div>
+  </div>
+  <label for="email">Email <span class="hint">(optional, added under your name so offices can reply)</span></label>
+  <input type="email" id="email" name="email" autocomplete="email" inputmode="email">
+  <label for="rel">Your connection to Altadena</label>
+  <select id="rel" name="rel">
+    <option value="">Choose one</option>
+    <option value="survivor">Fire survivor rebuilding</option>
+    <option value="displaced">Displaced, hoping to return</option>
+    <option value="homeowner">Homeowner</option>
+    <option value="renter">Renter</option>
+    <option value="business">Business owner</option>
+    <option value="neighbor">Neighbor / other</option>
+  </select>
+  <label for="note">One sentence in your own words <span class="hint">(optional)</span></label>
+  <textarea id="note" name="note" rows="2" placeholder="e.g. We lost our home in January and hope to be back by next summer."></textarea>
+  <div class="cta"><button type="button" class="btn red big" id="makeBtn">Write my letters</button></div>
+  <p class="fine" id="formMsg" role="alert"></p>
+</div></section>
+
+<section class="ask" id="step4" hidden><div class="wrap">
+  <h2><span class="stepnum">4</span>Your letters</h2>
+  <p>Read each one and change anything you like. Send both if you can. Every letter copies <span id="ccShow"></span> so we can count them.</p>
+  <div id="letters"></div>
+  <p class="fine"><button type="button" class="reset" id="rebuildBtn">Rebuild both letters from my answers</button> (this replaces any edits)</p>
+  <p class="fine">Nothing you type here is sent to us or stored on our servers. It stays in this browser until you send it from your own email.</p>
+</div></section>
+
+<section id="signup" class="t2"><div class="wrap">
+  <h2>Join the list</h2>
+  <p class="sub">Updates on state laws that affect Altadena's recovery, and how to help. We only email when it matters.</p>
   <div class="card" style="max-width:540px;">
     <script async src="https://eocampaign1.com/form/9a0a4320-e204-11f1-a355-c35eebc61e9b.js" data-form="9a0a4320-e204-11f1-a355-c35eebc61e9b"></script>
   </div>
 </div></section>
+
+</div>
+
+<footer><div class="wrap">
+  <strong>Altadena Recovery Watch</strong> — a network of Altadena residents and organizations: Altadena Heritage, Altadena Historical Society, Save Altadena, Sustainable Community Development Corporation, Greenline Housing, Altadena Community Land Trust, and Altadena Tenants’ Union. Informal community group; not a nonprofit; no payments are processed on this site. Advocacy material — not legal advice.<br><br>
+  <a href="index.html">Home</a> · <a href="ab1751.html">AB 1751</a> · <a href="write.html">Write a Letter</a> · <a href="whoarewe.html">About</a> · <a href="sb1090-won.html">What we won: SB 1090</a> · <a href="press.html">Press</a> · <a href="#signup">Join the list</a> · <a href="mailto:hello@altadenarecoverywatch.com">hello@altadenarecoverywatch.com</a>
+</div></footer>
+
+<script>
+/* ===================== CONFIG: edit asks and targets here only ===================== */
+var CONFIG = {
+  // Every letter CCs this address so ARW can count letters.
+  cc: ['hello@altadenarecoverywatch.com'],
+
+  // Density used for the lot estimate (units per acre). Working figure for unincorporated LA County.
+  unitsPerAcre: 22.5,
+  maxProjectUnits: 150,
+
+  state: {
+    label: 'To the State',
+    // PLACEHOLDER targets, final list to be confirmed
+    to: ['fernando.ramirez@sen.ca.gov', 'assemblymember.harabedian@assembly.ca.gov'],   // PLACEHOLDER
+    toNames: 'Sen. Pérez staff; Assemblymember Harabedian',                              // PLACEHOLDER
+    subject: 'Please honor SB 1090: pause AB 1751 in Altadena',
+    salutation: 'Dear Senator Pérez and Assemblymember Harabedian,',                     // PLACEHOLDER
+    // The ask, in two parts: a one-sentence headline and a one-sentence detail.
+    ask: 'Please honor the commitment California made to Altadena in SB 1090.',
+    askDetail: 'Pause AB 1751 in Altadena through December 31, 2029, the same window SB 1090 set.',
+    why: 'This is temporary. It gives families time to rebuild homes, roads, water and sewer before large projects can be approved by right.'
+  },
+
+  county: {
+    label: 'To LA County',
+    // PLACEHOLDER target, final to be confirmed
+    to: ['navartanian@bos.lacounty.gov'],                                                 // PLACEHOLDER
+    toNames: "Supervisor Barger's office",                                                // PLACEHOLDER
+    subject: 'Write infrastructure standards for Altadena now, before AB 1751 takes effect',
+    salutation: 'Dear Supervisor Barger,',                                                // PLACEHOLDER
+    ask: 'If AB 1751 is not paused, please write objective infrastructure standards for Altadena into County code now.',
+    askList: 'sidewalks, streetlights, curbs and gutters, fire access, and sewer and water capacity',
+    why: 'Once the law takes effect, the County can only apply standards that are already in its code, so it has to happen first.'
+  }
+};
+/* =================================== end CONFIG ===================================== */
+
+var NOMINATIM = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=';
+var PARCEL = 'https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0/query?f=json&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&outFields=' + encodeURIComponent('SitusFullAddress,APN,UseDescription,Roll_ImpValue,Shape.STArea()');
+var STORE = 'arw-letter-v1';
+
+/* ---------- pure logic (also used by tests) ---------- */
+function minTownhomes(sqft) { return Math.ceil(sqft / 43560 * CONFIG.unitsPerAcre); }
+
+function titleCase(s) {
+  return String(s || '').toLowerCase().replace(/\b([a-z])([a-z']*)/g, function (m, a, b) {
+    return a.toUpperCase() + b;
+  }).replace(/\b(Ca|Nw|Ne|Sw|Se)\b/g, function (m) { return m.toUpperCase(); })
+    .replace(/\b([nesw])\b/gi, function (m) { return m.toUpperCase(); });
+}
+
+function parseParcel(json) {
+  var f = json && json.features && json.features[0];
+  if (!f || !f.attributes) return null;
+  var a = f.attributes, area = null, imp;
+  Object.keys(a).forEach(function (k) {
+    if (/starea/i.test(k)) area = Number(a[k]);
+    if (/^roll_impvalue$/i.test(k)) imp = a[k];
+  });
+  if (!(area > 0)) return null;
+  var hasBuilding = (imp === null || imp === undefined || imp === '') ? null : Number(imp) > 0;
+  return {
+    address: titleCase((a.SitusFullAddress || '').replace(/\s+/g, ' ').trim()).replace(/^(.+?) ([A-Za-z]+) CA (\d{5})(-\d+)?$/, '$1, $2, CA $3'),
+    apn: a.APN || '',
+    use: a.UseDescription || '',
+    area: Math.round(area),
+    hasBuilding: hasBuilding,
+    units: minTownhomes(area)
+  };
+}
+
+function joinList(items) {
+  if (items.length <= 1) return items.join('');
+  if (items.length === 2) return items[0] + ' and ' + items[1];
+  return items.slice(0, -1).join(', ') + ', and ' + items[items.length - 1];
+}
+
+var REL = {
+  survivor: 'a fire survivor rebuilding in Altadena',
+  displaced: 'someone displaced by the fire who hopes to return to Altadena',
+  homeowner: 'an Altadena homeowner',
+  renter: 'an Altadena renter',
+  business: 'an Altadena business owner',
+  neighbor: 'a neighbor who cares about Altadena'
+};
+
+function lotSentence(d) {
+  var p = d.parcel;
+  if (!p) return 'Under AB 1751, a developer could be required to build several townhomes where one family’s home stood.';
+  var addr = p.address || d.addr || 'my address';
+  var n = p.units;
+  if (p.hasBuilding === true) {
+    return 'The lot at ' + addr + ' has a home on record today, but if it were lost or torn down, a lot like it could be required to hold at least ' + n + ' townhomes.';
+  }
+  return 'A lot like mine at ' + addr + ' could be required to hold at least ' + n + ' townhomes.';
+}
+
+function streetSentence(d) {
+  var set = {};
+  (d.issues || []).forEach(function (k) { set[k] = true; });
+  var no = [], clauses = [];
+  if (set.sidewalks) no.push('sidewalks');
+  if (set.lights) no.push('streetlights');
+  if (set.curbs) no.push('curbs or gutters');
+  if (no.length) clauses.push('has ' + joinList(no.map(function (x) { return 'no ' + x; })));
+  if (set.narrow) clauses.push('is too narrow for fire trucks or two cars to pass easily');
+  if (set.water) clauses.push('has low water pressure or no hydrant nearby');
+  if (set.damaged) clauses.push('still has damage from the fire');
+  if (set.parking) clauses.push('already has heavy parking and traffic');
+  var out = [];
+  if (clauses.length) out.push('My street ' + joinList(clauses) + '.');
+  if (set.septic) out.push('My home is on septic, not sewer.');
+  var other = (d.other || '').trim();
+  if (other) out.push(/[.!?]$/.test(other) ? other : other + '.');
+  return out.join(' ');
+}
+
+function signature(d) {
+  var name = (d.first + ' ' + d.last).trim();
+  var s = 'Thank you,\n' + name;
+  if ((d.email || '').trim()) s += '\n' + d.email.trim();
+  return s;
+}
+
+function buildStateLetter(d) {
+  var c = CONFIG.state;
+  var rel = REL[d.rel];
+  var intro = 'My name is ' + (d.first + ' ' + d.last).trim() + (rel ? ', and I am ' + rel + '.' : ', and I live in or care about Altadena.');
+  var parts = [
+    c.salutation, '',
+    intro + ' AB 1751 takes effect on January 1, and it works against the promise California made to Altadena in SB 1090.',
+    '',
+    lotSentence(d) + (streetSentence(d) ? ' ' + streetSentence(d) : ''),
+    '',
+    c.ask + ' ' + c.askDetail + ' ' + c.why
+  ];
+  var note = (d.note || '').trim();
+  if (note) parts.push('', /[.!?]$/.test(note) ? note : note + '.');
+  parts.push('', signature(d));
+  return parts.join('\n');
+}
+
+function buildCountyLetter(d) {
+  var c = CONFIG.county;
+  var rel = REL[d.rel];
+  var intro = 'I am ' + (rel || 'writing as someone who cares about Altadena') + ', and I am writing about AB 1751, which takes effect on January 1.';
+  var parts = [
+    c.salutation, '',
+    intro + ' The County will have to approve qualifying townhome projects within 60 days, with no hearing.',
+    '',
+    lotSentence(d) + (streetSentence(d) ? ' ' + streetSentence(d) : ''),
+    '',
+    c.ask + ' I am asking for ' + c.askList + '. ' + c.why + ' I have also asked the State to pause AB 1751 in Altadena.'
+  ];
+  var note = (d.note || '').trim();
+  if (note) parts.push('', /[.!?]$/.test(note) ? note : note + '.');
+  parts.push('', signature(d));
+  return parts.join('\n');
+}
+
+function gmailUrl(to, cc, subject, body) {
+  return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to.join(',')) +
+    '&cc=' + encodeURIComponent(cc.join(',')) +
+    '&su=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body);
+}
+function mailtoUrl(to, cc, subject, body) {
+  return 'mailto:' + to.map(encodeURIComponent).join(',') +
+    '?cc=' + encodeURIComponent(cc.join(',')) +
+    '&subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
+}
+
+/* ---------- page code ---------- */
+var $ = function (id) { return document.getElementById(id); };
+var lot = null;            // parsed parcel or null
+var lotAddrTyped = '';
+
+function readForm() {
+  var issues = [];
+  document.querySelectorAll('input[name=issue]:checked').forEach(function (el) { issues.push(el.value); });
+  return {
+    addr: $('addr').value.trim(), parcel: lot, issues: issues, other: $('other').value,
+    first: $('first').value.trim(), last: $('last').value.trim(), email: $('email').value.trim(),
+    rel: $('rel').value, note: $('note').value.trim()
+  };
+}
+
+function save() {
+  try {
+    var d = readForm();
+    d.letters = { state: ($('ta-state') || {}).value, county: ($('ta-county') || {}).value };
+    d.lettersShown = !$('step4').hidden;
+    localStorage.setItem(STORE, JSON.stringify(d));
+  } catch (e) {}
+}
+function load() {
+  var d;
+  try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { d = null; }
+  if (!d) return;
+  $('addr').value = d.addr || ''; $('other').value = d.other || '';
+  $('first').value = d.first || ''; $('last').value = d.last || '';
+  $('email').value = d.email || ''; $('rel').value = d.rel || ''; $('note').value = d.note || '';
+  (d.issues || []).forEach(function (v) {
+    var el = document.querySelector('input[name=issue][value="' + v + '"]');
+    if (el) el.checked = true;
+  });
+  lot = d.parcel || null;
+  if (lot) renderLot(lot);
+  if (d.lettersShown && d.letters && d.letters.state) renderLetters(d.letters);
+}
+
+function el(tag, attrs, text) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+var SEPTIC_LINE_ID = 'septicLine';
+function septicLine() {
+  var p = el('p', { 'class': 'fine', id: SEPTIC_LINE_ID });
+  p.appendChild(document.createTextNode('Doesn’t apply if the lot is on septic or in a High/Very High fire hazard zone. Check the '));
+  var a = el('a', { href: 'https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones', target: '_blank', rel: 'noopener' }, 'state fire hazard map');
+  p.appendChild(a);
+  p.appendChild(document.createTextNode(' and the '));
+  p.appendChild(el('a', { href: 'https://pw.lacounty.gov/smpm/sewermap/', target: '_blank', rel: 'noopener' }, 'LA County sewer map'));
+  p.appendChild(document.createTextNode('.'));
+  return p;
+}
+
+function renderLot(p) {
+  var box = $('lookupResult');
+  box.textContent = '';
+  var card = el('div', { 'class': 'card' });
+  var big = el('div', { 'class': 'big' });
+  if (p.units > CONFIG.maxProjectUnits) {
+    big.textContent = 'AB 1751 would require at least ' + p.units + ' townhomes here (projects are capped at ' + CONFIG.maxProjectUnits + ' units).';
+  } else {
+    big.textContent = 'AB 1751 would require at least ' + p.units + ' townhomes here (more allowed, up to ' + CONFIG.maxProjectUnits + ').';
+  }
+  card.appendChild(big);
+  var dl = el('dl');
+  function row(k, v) { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
+  row('Matched', (p.address || 'address not listed') + (p.apn ? '  (APN ' + p.apn + ')' : ''));
+  row('Lot size', p.area.toLocaleString('en-US') + ' sq ft (' + (p.area / 43560).toFixed(2) + ' acre)');
+  row('Building on record', p.hasBuilding === true ? 'Yes' : (p.hasBuilding === false ? 'No' : 'Not clear from County records'));
+  card.appendChild(dl);
+  if (p.hasBuilding === true) {
+    card.appendChild(el('p', { 'class': 'fine' }, 'With a building on record, this lot likely doesn’t qualify today. It would if the home were demolished or lost.'));
+  } else if (p.hasBuilding === null) {
+    card.appendChild(el('p', { 'class': 'fine' }, 'AB 1751 applies to lots with no permanent residential structure, so check whether a home stands here.'));
+  }
+  card.appendChild(el('p', { 'class': 'fine' }, 'Our estimate: lot size as an acre fraction times 22.5 units per acre, rounded up. Exact numbers depend on the lot.'));
+  card.appendChild(septicLine());
+  box.appendChild(card);
+}
+
+function renderMsg(text) {
+  var box = $('lookupResult');
+  box.textContent = '';
+  var m = el('div', { 'class': 'msg' }, text);
+  box.appendChild(m);
+  box.appendChild(septicLine());
+}
+
+function fetchJson(url) {
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+  return fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+    clearTimeout(t);
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  });
+}
+
+function lookup() {
+  var raw = $('addr').value.trim();
+  if (!raw) { renderMsg('Type a street address first, or skip this step.'); return; }
+  var q = raw.indexOf(',') === -1 ? raw + ', Altadena, CA' : raw;
+  var btn = $('lookupBtn');
+  btn.disabled = true; btn.textContent = 'Looking up…';
+  lot = null;
+  fetchJson(NOMINATIM + encodeURIComponent(q)).then(function (res) {
+    if (!res || !res.length) { var e = new Error('nogeo'); e.kind = 'nogeo'; throw e; }
+    var lat = parseFloat(res[0].lat), lon = parseFloat(res[0].lon);
+    return fetchJson(PARCEL + '&geometry=' + encodeURIComponent(lon + ',' + lat) + '&inSR=4326');
+  }).then(function (json) {
+    var p = parseParcel(json);
+    if (!p) { var e = new Error('noparcel'); e.kind = 'noparcel'; throw e; }
+    lot = p;
+    renderLot(p);
+    save();
+  }).catch(function (e) {
+    if (e && e.kind === 'nogeo') renderMsg('We couldn’t find that address. Check the spelling, or add the city (for example, “1661 E Mendocino St, Altadena”). You can also skip this step and keep going.');
+    else if (e && e.kind === 'noparcel') renderMsg('We found the address but no LA County parcel there. It may be outside LA County. You can skip this step and keep going.');
+    else renderMsg('The lookup isn’t working right now, possibly a network problem. You can skip this step and keep going. Your letters will still be strong.');
+    save();
+  }).then(function () {
+    btn.disabled = false; btn.textContent = 'Look up';
+  });
+}
+
+function addrBlock(label, value) {
+  var p = el('p', { 'class': 'addr' });
+  p.appendChild(el('b', null, label + ' '));
+  p.appendChild(document.createTextNode(value));
+  return p;
+}
+
+function copyText(text, statusEl) {
+  function done(ok) { statusEl.textContent = ok ? 'Copied. Paste it into any email.' : 'Couldn’t copy automatically. Select the text and copy it.'; }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+  } else fallback();
+  function fallback() {
+    var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); done(ok);
+  }
+}
+
+function letterCard(key, cfg, text) {
+  var wrap = el('div', { 'class': 'letter', id: 'letter-' + key });
+  wrap.appendChild(el('h3', null, cfg.label));
+  wrap.appendChild(addrBlock('To:', cfg.to.join(', ') + '  (' + cfg.toNames + ')'));
+  wrap.appendChild(addrBlock('CC:', CONFIG.cc.join(', ')));
+  wrap.appendChild(addrBlock('Subject:', cfg.subject));
+  var ta = el('textarea', { id: 'ta-' + key, 'aria-label': cfg.label + ' letter text', rows: '14' });
+  ta.value = text;
+  ta.addEventListener('input', save);
+  wrap.appendChild(ta);
+  var row = el('div', { 'class': 'sendrow' });
+  var g = el('a', { 'class': 'btn red', id: 'gmail-' + key, target: '_blank', rel: 'noopener', href: '#' }, 'Open in Gmail');
+  var m = el('a', { 'class': 'btn brick', id: 'mailto-' + key, href: '#' }, 'Open in my email app');
+  var c = el('button', { 'class': 'btn line', type: 'button', id: 'copy-' + key }, 'Copy letter');
+  var st = el('div', { 'class': 'status', 'aria-live': 'polite' });
+  function refresh() {
+    g.href = gmailUrl(cfg.to, CONFIG.cc, cfg.subject, ta.value);
+    m.href = mailtoUrl(cfg.to, CONFIG.cc, cfg.subject, ta.value);
+  }
+  ta.addEventListener('input', refresh);
+  c.addEventListener('click', function () { copyText(ta.value, st); });
+  refresh();
+  row.appendChild(g); row.appendChild(m); row.appendChild(c);
+  wrap.appendChild(row);
+  wrap.appendChild(st);
+  return wrap;
+}
+
+function renderLetters(texts) {
+  var box = $('letters');
+  box.textContent = '';
+  box.appendChild(letterCard('state', CONFIG.state, texts.state));
+  box.appendChild(letterCard('county', CONFIG.county, texts.county));
+  $('ccShow').textContent = CONFIG.cc.join(', ');
+  $('step4').hidden = false;
+}
+
+function make(scroll) {
+  var d = readForm();
+  var msg = $('formMsg');
+  if (!d.first || !d.last) {
+    msg.textContent = 'Please add your first and last name so we can sign the letters.';
+    (d.first ? $('last') : $('first')).focus();
+    return;
+  }
+  msg.textContent = '';
+  renderLetters({ state: buildStateLetter(d), county: buildCountyLetter(d) });
+  save();
+  if (scroll) $('step4').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  load();
+  $('lookupBtn').addEventListener('click', lookup);
+  $('addr').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lookup(); } });
+  $('makeBtn').addEventListener('click', function () { make(true); });
+  $('rebuildBtn').addEventListener('click', function () { make(false); });
+  ['addr', 'other', 'first', 'last', 'email', 'note'].forEach(function (id) { $(id).addEventListener('input', save); });
+  $('rel').addEventListener('change', save);
+  document.querySelectorAll('input[name=issue]').forEach(function (c) { c.addEventListener('change', save); });
+  $('addr').addEventListener('input', function () { if (lot) { lot = null; $('lookupResult').textContent = ''; } });
+});
+</script>
 </body>
 </html>
