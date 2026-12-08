@@ -118,7 +118,7 @@
   <p>Read each one and change anything you like. Send both if you can. Every letter copies <span id="ccShow"></span> so we can count them.</p>
   <div id="letters"></div>
   <p class="fine"><button type="button" class="reset" id="rebuildBtn">Rebuild both letters from my answers</button> (this replaces any edits)</p>
-  <p class="fine">Nothing you type here is sent to us or stored on our servers. It stays in this browser until you send it from your own email.</p>
+  <p class="fine">Your letters go out from your own email. A copy goes to hello@altadenarecoverywatch.com so we can count letters. Nothing you type is stored on this website; drafts stay in this browser.</p>
 </div></section>
 
 <section id="signup" class="t2"><div class="wrap">
@@ -288,7 +288,7 @@ function buildCountyLetter(d) {
     '',
     lotSentence(d) + (streetSentence(d) ? ' ' + streetSentence(d) : ''),
     '',
-    c.ask + ' I am asking for ' + c.askList + '. ' + c.why + ' I have also asked the State to pause AB 1751 in Altadena.'
+    c.ask + ' I am asking for ' + c.askList + '. ' + c.why + ' I also support pausing AB 1751 in Altadena at the State level.'
   ];
   var note = (d.note || '').trim();
   if (note) parts.push('', /[.!?]$/.test(note) ? note : note + '.');
