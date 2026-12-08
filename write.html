@@ -54,7 +54,7 @@
 
 <div class="hero"><div class="wrap">
   <h1>Write your letter</h1>
-  <p>Four short steps. We write two letters from your answers, one to the State and one to LA County. You read them, change anything you like, and send them from your own email.</p>
+  <p>A prewritten letter to Supervisor Barger, Senator Pérez and Assemblymember Harabedian. Add your name, and if you like, your address and what your street lacks. Then send it from your own email.</p>
 </div></div>
 
 <div class="lw">
@@ -68,7 +68,7 @@
     <button type="button" class="btn brick" id="lookupBtn">Look up</button>
   </div>
   <div class="result" id="lookupResult" aria-live="polite"></div>
-  <p class="fine"><a href="#step2">Skip this step</a> if you would rather not look up a lot. Your letters still work.</p>
+  <p class="fine"><a href="#step2">Skip this step</a> if you would rather not look up a lot. Your letter still works.</p>
 </div></section>
 
 <section class="t1" id="step2"><div class="wrap">
@@ -109,16 +109,16 @@
   </select>
   <label for="note">One sentence in your own words <span class="hint">(optional)</span></label>
   <textarea id="note" name="note" rows="2" placeholder="e.g. We lost our home in January and hope to be back by next summer."></textarea>
-  <div class="cta"><button type="button" class="btn red big" id="makeBtn">Write my letters</button></div>
+  <div class="cta"><button type="button" class="btn red big" id="makeBtn">Write my letter</button></div>
   <p class="fine" id="formMsg" role="alert"></p>
 </div></section>
 
 <section class="ask" id="step4" hidden><div class="wrap">
-  <h2><span class="stepnum">4</span>Your letters</h2>
-  <p>Read each one and change anything you like. Send both if you can. Every letter copies <span id="ccShow"></span> so we can count them.</p>
+  <h2><span class="stepnum">4</span>Your letter</h2>
+  <p>Read it and change anything you like. Each letter copies <span id="ccShow"></span> so we can count them.</p>
   <div id="letters"></div>
-  <p class="fine"><button type="button" class="reset" id="rebuildBtn">Rebuild both letters from my answers</button> (this replaces any edits)</p>
-  <p class="fine">Your letters go out from your own email. A copy goes to hello@altadenarecoverywatch.com so we can count letters. Nothing you type is stored on this website; drafts stay in this browser.</p>
+  <p class="fine"><button type="button" class="reset" id="rebuildBtn">Rebuild my letter from my answers</button> (this replaces any edits)</p>
+  <p class="fine">Your letter goes out from your own email. A copy goes to hello@altadenarecoverywatch.com so we can count letters. Nothing you type is stored on this website; drafts stay in this browser.</p>
 </div></section>
 
 <section id="signup" class="t2"><div class="wrap">
@@ -146,29 +146,25 @@ var CONFIG = {
   unitsPerAcre: 22.5,
   maxProjectUnits: 150,
 
+  // One letter to all three officials (wording from the working group's draft; final after Thursday).
   state: {
-    label: 'To the State',
-    // PLACEHOLDER targets, final list to be confirmed
-    to: ['fernando.ramirez@sen.ca.gov', 'assemblymember.harabedian@assembly.ca.gov'],   // PLACEHOLDER
-    toNames: 'Sen. Pérez staff; Assemblymember Harabedian',                              // PLACEHOLDER
-    subject: 'Please honor SB 1090: pause AB 1751 in Altadena',
-    salutation: 'Dear Senator Pérez and Assemblymember Harabedian,',                     // PLACEHOLDER
-    // The ask, in two parts: a one-sentence headline and a one-sentence detail.
-    ask: 'Please honor the commitment California made to Altadena in SB 1090.',
-    askDetail: 'Pause AB 1751 in Altadena through December 31, 2029, the same window SB 1090 set.',
-    why: 'This is temporary. It gives families time to rebuild homes, roads, water and sewer before large projects can be approved by right.'
-  },
-
-  county: {
-    label: 'To LA County',
-    // PLACEHOLDER target, final to be confirmed
-    to: ['navartanian@bos.lacounty.gov'],                                                 // PLACEHOLDER
-    toNames: "Supervisor Barger's office",                                                // PLACEHOLDER
-    subject: 'Write infrastructure standards for Altadena now, before AB 1751 takes effect',
-    salutation: 'Dear Supervisor Barger,',                                                // PLACEHOLDER
-    ask: 'If AB 1751 is not paused, please write objective infrastructure standards for Altadena into County code now.',
-    askList: 'sidewalks, streetlights, curbs and gutters, fire access, and sewer and water capacity',
-    why: 'Once the law takes effect, the County can only apply standards that are already in its code, so it has to happen first.'
+    label: 'Your letter to Supervisor Barger, Senator Pérez and Assemblymember Harabedian',
+    to: ['navartanian@bos.lacounty.gov', 'fernando.ramirez@sen.ca.gov', 'assemblymember.harabedian@assembly.ca.gov'],   // PLACEHOLDER addresses
+    toNames: "Supervisor Barger's office; Sen. Pérez's office; Assemblymember Harabedian",                                // PLACEHOLDER
+    subject: 'Protect Altadena’s Recovery: Temporary Exemption from AB 1751',
+    salutation: 'Dear Supervisor Barger, Senator Pérez and Assemblymember Harabedian,',
+    p1: 'Thank you for your support of Altadena following the Eaton Fire and for helping secure temporary disaster-recovery protections through SB 1090. I am deeply concerned that AB 1751, effective January 1, 2027, could undermine those hard-won protections.',
+    p2: 'AB 1751 allows qualifying developments of at least 22.5 homes per acre in unincorporated LA County (a minimum, not a maximum), three-story townhomes, newly subdivided lots as small as 600 square feet and up to 150 homes per project, with streamlined approvals rather than discretionary public hearings. Unlike SB 1123, it does not impose the same urban infill requirement, allowing qualifying developments to proceed before surrounding homes are rebuilt.',
+    p3: 'Land made vacant by a catastrophic wildfire should not be classified as underutilized simply because a home was destroyed. Increasing housing density while many residents remain displaced raises serious concerns about evacuation capacity, emergency access and infrastructure.',
+    askIntro: 'I am not seeking a permanent exemption from California’s housing laws. I respectfully ask you to work together to:',
+    asks: [
+      'Secure a temporary disaster-recovery exemption from AB 1751 for Altadena through December 31, 2029, consistent with SB 1090.',
+      'Exclude fire-destroyed residential properties from the definition of underutilized land during the recovery period.',
+      'Identify and implement lawful interim protections before January 1, 2027.'
+    ],
+    p5: 'Given the urgency, I respectfully request a clear plan of action and timeline before January 1, 2027.',
+    p6: 'Please honor the intent of SB 1090 by giving Altadena the time it needs to recover and rebuild.',
+    p7: 'Thank you for your continued leadership and commitment to our community.'
   }
 };
 /* =================================== end CONFIG ===================================== */
@@ -262,37 +258,23 @@ function signature(d) {
 
 function buildStateLetter(d) {
   var c = CONFIG.state;
+  var parts = [c.salutation, '', c.p1, '', c.p2, ''];
+  var personal = [];
   var rel = REL[d.rel];
-  var intro = 'My name is ' + (d.first + ' ' + d.last).trim() + (rel ? ', and I am ' + rel + '.' : ', and I live in or care about Altadena.');
-  var parts = [
-    c.salutation, '',
-    intro + ' AB 1751 takes effect on January 1, and it works against the promise California made to Altadena in SB 1090.',
-    '',
-    lotSentence(d) + (streetSentence(d) ? ' ' + streetSentence(d) : ''),
-    '',
-    c.ask + ' ' + c.askDetail + ' ' + c.why
-  ];
+  if (rel) personal.push('I am ' + rel + '.');
+  if (d.parcel) personal.push(lotSentence(d));
+  var st = streetSentence(d);
+  if (st) personal.push(st);
   var note = (d.note || '').trim();
-  if (note) parts.push('', /[.!?]$/.test(note) ? note : note + '.');
-  parts.push('', signature(d));
-  return parts.join('\n');
-}
-
-function buildCountyLetter(d) {
-  var c = CONFIG.county;
-  var rel = REL[d.rel];
-  var intro = 'I am ' + (rel || 'writing as someone who cares about Altadena') + ', and I am writing about AB 1751, which takes effect on January 1.';
-  var parts = [
-    c.salutation, '',
-    intro + ' The County will have to approve qualifying townhome projects within 60 days, with no hearing.',
-    '',
-    lotSentence(d) + (streetSentence(d) ? ' ' + streetSentence(d) : ''),
-    '',
-    c.ask + ' I am asking for ' + c.askList + '. ' + c.why + ' I also support pausing AB 1751 in Altadena at the State level.'
-  ];
-  var note = (d.note || '').trim();
-  if (note) parts.push('', /[.!?]$/.test(note) ? note : note + '.');
-  parts.push('', signature(d));
+  if (note) personal.push(/[.!?]$/.test(note) ? note : note + '.');
+  if (personal.length) parts.push(personal.join(' '), '');
+  parts.push(c.p3, '', c.askIntro);
+  c.asks.forEach(function (x) { parts.push('• ' + x); });
+  parts.push('', c.p5, '', c.p6, '', c.p7, '');
+  var name = (d.first + ' ' + d.last).trim();
+  var sig = 'Respectfully,\n' + name;
+  if (d.parcel && d.parcel.address) sig += '\n' + d.parcel.address;
+  parts.push(sig);
   return parts.join('\n');
 }
 
@@ -470,7 +452,7 @@ function lookup() {
   }).catch(function (e) {
     if (e && e.kind === 'nogeo') renderMsg('We couldn’t find that address in Altadena. Check the house number and street name, or skip this step and keep going.');
     else if (e && e.kind === 'noparcel') renderMsg('We found the address but no LA County parcel there. It may be outside LA County. You can skip this step and keep going.');
-    else renderMsg('The lookup isn’t working right now, possibly a network problem. You can skip this step and keep going. Your letters will still be strong.');
+    else renderMsg('The lookup isn’t working right now, possibly a network problem. You can skip this step and keep going. Your letter will still be strong.');
     save();
   }).then(function () {
     btn.disabled = false; btn.textContent = 'Look up';
@@ -532,7 +514,6 @@ function renderLetters(texts) {
   var box = $('letters');
   box.textContent = '';
   box.appendChild(letterCard('state', CONFIG.state, texts.state));
-  box.appendChild(letterCard('county', CONFIG.county, texts.county));
   $('ccShow').textContent = CONFIG.cc.join(', ');
   $('step4').hidden = false;
 }
@@ -541,12 +522,12 @@ function make(scroll) {
   var d = readForm();
   var msg = $('formMsg');
   if (!d.first || !d.last) {
-    msg.textContent = 'Please add your first and last name so we can sign the letters.';
+    msg.textContent = 'Please add your first and last name so we can sign the letter.';
     (d.first ? $('last') : $('first')).focus();
     return;
   }
   msg.textContent = '';
-  renderLetters({ state: buildStateLetter(d), county: buildCountyLetter(d) });
+  renderLetters({ state: buildStateLetter(d) });
   save();
   if (scroll) $('step4').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
