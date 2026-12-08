@@ -437,26 +437,96 @@ function geocodeFallback(raw) {
     return p;
   });
 }
+function lev(a, b) {
+  if (a === b) return 0;
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) d[i] = [i];
+  for (j = 0; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[m][n];
+}
+var NOISE = {ALTADENA:1,PASADENA:1,CA:1,CALIFORNIA:1,USA:1,APT:1,UNIT:1};
+function typedWords(raw) {
+  var t = raw.toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().split(' ');
+  var num = null, words = [];
+  t.forEach(function (w, i) {
+    if (!num && /^\d+[A-Z]?$/.test(w) && w.length <= 6 && !/^9\d{4}$/.test(w)) { num = w.replace(/[A-Z]$/, ''); return; }
+    if (/^\d/.test(w) || NOISE[w] || DIRS[w] || SUFFIX[w] || /^(ST|STR|STRE|STREE|AV|AVE|AVEN|AVENU|DRV|BL|BLV)$/.test(w)) return;
+    if (w.length >= 2) words.push(w);
+  });
+  if (!words.length && /\bALTADENA\b/.test(t.join(' '))) words.push('ALTADENA');
+  return { num: num, words: words };
+}
+function streetScore(words, situsStreet) {
+  var sw = situsStreet.toUpperCase().split(/\s+/).filter(function (w) { return w && !DIRS[w] && !SUFFIX[w]; });
+  if (!sw.length || !words.length) return 0;
+  var score = 0;
+  sw.forEach(function (s) {
+    var best = 0;
+    words.forEach(function (w) {
+      var v = 0;
+      if (w === s) v = 1;
+      else if (s.indexOf(w) === 0 && w.length >= 3) v = 0.85;
+      else { var d = lev(w, s); var tol = s.length >= 7 ? 2 : (s.length >= 4 ? 1 : 0); if (d <= tol) v = 0.75 - 0.1 * d; }
+      if (v > best) best = v;
+    });
+    score += best;
+  });
+  return score / sw.length;
+}
+function candidatesByNumber(num) {
+  var w = "SitusHouseNo='" + num.replace(/'/g, '') + "' AND SitusCity LIKE 'ALTADENA%'";
+  return fetchJson(PARCEL_SEARCH.replace('outFields=', 'outFields=SitusStreet,') + encodeURIComponent(w) + '&resultRecordCount=200');
+}
+function renderChoices(list) {
+  var box = $('lookupResult');
+  box.textContent = '';
+  box.appendChild(el('div', { 'class': 'msg' }, 'Which address did you mean?'));
+  list.forEach(function (f) {
+    var b = el('button', { type: 'button', 'class': 'btn line', style: 'display:block;margin:6px 0;text-align:left;' }, titleCase(f.attributes.SitusFullAddress.replace(/\s+/g, ' ')));
+    b.addEventListener('click', function () { var p = parseParcel({ features: [f] }); lot = p; renderLot(p); save(); });
+    box.appendChild(b);
+  });
+  box.appendChild(septicLine());
+}
 function lookup() {
   var raw = $('addr').value.trim();
   if (!raw) { renderMsg('Type a street address first, or skip this step.'); return; }
   var btn = $('lookupBtn');
   btn.disabled = true; btn.textContent = 'Looking up…';
   lot = null;
-  var a = parseAddr(raw);
-  var chain = a
-    ? searchParcelByAddress(a, false).then(function (j) {
-        var p = bestOf(j); if (p) return p;
-        return searchParcelByAddress(a, true).then(function (j2) { var p2 = bestOf(j2); if (p2) return p2; if (a.first && a.first !== a.name) return searchParcelByAddress({ num: a.num, name: a.first }, false).then(function (j3) { return bestOf(j3) || geocodeFallback(raw); }); return geocodeFallback(raw); });
-      }).catch(function (e) { if (e && e.kind) throw e; return geocodeFallback(raw); })
-    : geocodeFallback(raw);
+  var tw = typedWords(raw);
+  var chain;
+  if (tw.num) {
+    chain = candidatesByNumber(tw.num).then(function (j) {
+      var feats = (j && j.features) || [];
+      if (!feats.length) return geocodeFallback(raw);
+      var seen = {}, scored = [];
+      feats.forEach(function (f) {
+        var key = f.attributes.SitusFullAddress;
+        var sc = tw.words.length ? streetScore(tw.words, f.attributes.SitusStreet || '') : 0;
+        if (!seen[key] || seen[key].sc < sc || (seen[key].sc === sc && (f.attributes['Shape.STArea()'] || 0) > (seen[key].f.attributes['Shape.STArea()'] || 0))) seen[key] = { f: f, sc: sc };
+      });
+      Object.keys(seen).forEach(function (k) { scored.push(seen[k]); });
+      scored.sort(function (x, y) { return y.sc - x.sc; });
+      var top = scored[0];
+      if (top && top.sc >= 0.6 && (!scored[1] || top.sc - scored[1].sc >= 0.15)) return parseParcel({ features: [top.f] });
+      var good = scored.filter(function (x) { return x.sc >= 0.4; }).slice(0, 5);
+      if (good.length) return { choices: good.map(function (x) { return x.f; }) };
+      if (scored.length && scored.length <= 6) return { choices: scored.map(function (x) { return x.f; }) };
+      return geocodeFallback(raw);
+    }).catch(function (e) { if (e && e.kind) throw e; return geocodeFallback(raw); });
+  } else {
+    chain = geocodeFallback(raw);
+  }
   chain.then(function (p) {
+    if (p && p.choices) { renderChoices(p.choices); return; }
     lot = p;
     renderLot(p);
     save();
   }).catch(function (e) {
-    if (e && e.kind === 'nogeo') renderMsg('We couldn’t find that address in Altadena. Check the house number and street name, or skip this step and keep going.');
-    else if (e && e.kind === 'noparcel') renderMsg('We couldn’t match that address to a County parcel. Check the house number and street, or skip this step and keep going.');
+    if (e && (e.kind === 'nogeo' || e.kind === 'noparcel')) renderMsg('We couldn’t match that to an Altadena address. Check the house number, or skip this step and keep going.');
     else renderMsg('The lookup isn’t working right now, possibly a network problem. You can skip this step and keep going. Your letter will still be strong.');
     save();
   }).then(function () {
