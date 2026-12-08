@@ -396,17 +396,22 @@ function fetchJson(url) {
 var PARCEL_SEARCH = 'https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0/query?f=json&returnGeometry=false&outFields=SitusFullAddress,APN,UseDescription,Roll_ImpValue,Shape.STArea()&where=';
 var DIRS = {N:1,S:1,E:1,W:1,NORTH:1,SOUTH:1,EAST:1,WEST:1};
 var SUFFIX = {ST:1,STREET:1,AVE:1,AV:1,AVENUE:1,DR:1,DRIVE:1,RD:1,ROAD:1,BLVD:1,BOULEVARD:1,LN:1,LANE:1,PL:1,PLACE:1,CT:1,COURT:1,WAY:1,CIR:1,CIRCLE:1,TER:1,TERRACE:1,PKWY:1,TRL:1,TRAIL:1};
+var STOPWORDS = {ALTADENA:1,PASADENA:1,CA:1,CALIFORNIA:1,USA:1,APT:1,UNIT:1,STE:1};
 function parseAddr(raw) {
   var first = raw.split(',')[0].toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   var parts = first.split(' ');
   if (!parts.length || !/^\d+[A-Z]?$/.test(parts[0])) return null;
   var num = parts.shift().replace(/[A-Z]$/, '');
-  if (parts.length && DIRS[parts[0]]) parts.shift();
-  var stop = parts.length;
-  for (var i = 1; i < parts.length; i++) { if (SUFFIX[parts[i]] || parts[i] === 'APT' || parts[i] === 'UNIT') { stop = i; break; } }
-  var name = parts.slice(0, stop).join(' ');
-  if (!name) return null;
-  return { num: num, name: name };
+  if (parts.length > 1 && DIRS[parts[0]]) parts.shift();
+  var name = [];
+  for (var i = 0; i < parts.length; i++) {
+    var t = parts[i];
+    if (i > 0 && (SUFFIX[t] || /^ST[A-Z]*$/.test(t) && t.length <= 6 || /^AV[A-Z]*$/.test(t) || /^\d/.test(t) || STOPWORDS[t])) break;
+    if (/^\d/.test(t)) break;
+    name.push(t);
+  }
+  if (!name.length) return null;
+  return { num: num, name: name.join(' '), first: name[0] };
 }
 function searchParcelByAddress(a, loose) {
   var nm = a.name.replace(/'/g, '');
@@ -442,7 +447,7 @@ function lookup() {
   var chain = a
     ? searchParcelByAddress(a, false).then(function (j) {
         var p = bestOf(j); if (p) return p;
-        return searchParcelByAddress(a, true).then(function (j2) { return bestOf(j2) || geocodeFallback(raw); });
+        return searchParcelByAddress(a, true).then(function (j2) { var p2 = bestOf(j2); if (p2) return p2; if (a.first && a.first !== a.name) return searchParcelByAddress({ num: a.num, name: a.first }, false).then(function (j3) { return bestOf(j3) || geocodeFallback(raw); }); return geocodeFallback(raw); });
       }).catch(function (e) { if (e && e.kind) throw e; return geocodeFallback(raw); })
     : geocodeFallback(raw);
   chain.then(function (p) {
