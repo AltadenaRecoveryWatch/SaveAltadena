@@ -191,7 +191,7 @@ var CONFIG = {
   }
 };
 /* Letter version: ?letter=2 uses stateV2 (pending working-group decision) */
-var LETTER_V2 = /[?&]letter=2\b/.test(location.search);
+var LETTER_V2 = !/[?&]letter=1\b/.test(location.search);
 if (LETTER_V2) { CONFIG.state.subject = CONFIG.stateV2.subject; }
 /* =================================== end CONFIG ===================================== */
 
