@@ -80,7 +80,6 @@
     <label class="check"><input type="checkbox" name="issue" value="lights"> No streetlights</label>
     <label class="check"><input type="checkbox" name="issue" value="curbs"> No curbs or gutters</label>
     <label class="check"><input type="checkbox" name="issue" value="narrow"> Narrow street (fire trucks or two cars can't pass easily)</label>
-    <label class="check"><input type="checkbox" name="issue" value="septic"> Home is on septic, not sewer</label>
     <label class="check"><input type="checkbox" name="issue" value="water"> Low water pressure or no hydrant nearby</label>
     <label class="check"><input type="checkbox" name="issue" value="damaged"> Street or utilities still damaged from the fire</label>
     <label class="check"><input type="checkbox" name="issue" value="parking"> Already heavy parking or traffic</label>
@@ -247,13 +246,13 @@ var REL = {
 
 function lotSentence(d) {
   var p = d.parcel;
-  if (!p) return 'Under AB 1751, a developer could be required to build several townhomes where one family’s home stood.';
+  if (!p) return 'Under AB 1751, a developer could build several townhomes where one family’s home stood.';
   var addr = p.address || d.addr || 'my address';
   var n = p.units;
   if (p.hasBuilding === true) {
-    return 'The lot at ' + addr + ' has a home on record today, but if it were lost or torn down, a lot like it could be required to hold at least ' + n + ' townhomes.';
+    return 'The lot at ' + addr + ' has a home on record today, but if it were lost or torn down, a lot like it could hold at least ' + n + ' townhomes under AB 1751.';
   }
-  return 'A lot like mine at ' + addr + ' could be required to hold at least ' + n + ' townhomes.';
+  return 'A lot like mine at ' + addr + ' could hold at least ' + n + ' townhomes under AB 1751.';
 }
 
 function streetSentence(d) {
