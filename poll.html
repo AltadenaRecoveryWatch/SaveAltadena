@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community poll | Altadena Recovery Watch</title>
+<meta name="description" content="AB 1751 takes effect January 1, 2027. It lets developers build townhomes by right on burned Altadena lots, and SB 1090 does not cover it. Write a 2-minute letter.">
+<meta property="og:title" content="AB 1751: a new threat to Altadena's recovery">
+<meta property="og:description" content="Starting January 1, burned Altadena lots qualify for by-right townhome projects. SB 1090 doesn't cover it. Write a 2-minute letter.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://altadenarecoverywatch.com/speculators-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://altadenarecoverywatch.com/speculators-og.png">
+<link rel="stylesheet" href="arw.css">
+<link rel="stylesheet" href="arw-nav.css">
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="index.html">ALTADENA RECOVERY WATCH</a>
+  <span><a class="lk" href="index.html">Home</a><a class="lk" href="ab1751.html">AB 1751</a><a class="lk" href="write.html">Write a Letter</a><a class="lk" href="call.html">Call</a><a class="lk" href="whoarewe.html">About</a><span class="navdrop" tabindex="0"><span class="navtrig">More ▾</span><span class="navmenu"><a href="sb1090-won.html">What we won: SB 1090</a><a href="our-stance.html">Our Stance</a><a href="altadena_lots_map.html">The Map</a><a href="myth-vs-fact.html">Myth vs. Fact</a><a href="disaster-capitalism.html">What is Disaster Capitalism?</a><a href="tools.html">Tools</a><a href="press.html">Press</a></span></span><a class="lk" href="index.html#signup">Join</a></span>
+</div></nav>
+
+<style>.callcard h3{margin:0}.callcard .sub{margin:2px 0 10px}.calls{display:flex;flex-wrap:wrap;gap:10px}.calls .btn{min-height:44px}.script{background:#fff;border-left:4px solid var(--coral);padding:14px 18px;border-radius:8px;font-size:17px;line-height:1.55}.callgrid{display:grid;gap:14px}</style>
+<div class="hero"><div class="wrap">
+  <div class="eyebrow">Community poll</div>
+  <h1 id="pollHead">Thank you for answering.</h1>
+  <p>Should communities that have suffered significant losses from natural disasters be temporarily exempt from state housing density mandates, so they have time to recover and rebuild?</p>
+</div></div>
+
+<section><div class="wrap">
+  <p id="pollMsg" style="font-size:19px;font-weight:700;">Recording your answer…</p>
+  <p id="pollTotals" style="font-size:17px;"></p>
+  <div id="pollPick" class="cta" style="display:none;"><a class="btn red big" href="poll.html?a=yes">Yes</a> <a class="btn ghost big" href="poll.html?a=no">No</a></div>
+  <p style="margin-top:22px;">Want to learn more about AB 1751 and what it could mean for Altadena?</p>
+  <div class="cta"><a class="btn ghost" href="ab1751.html">How AB 1751 works →</a></div>
+</div></section>
+<script>
+(function(){
+  var API='https://abacus.jasoncameron.dev', NS='altadenarecoverywatch';
+  var m=/[?&]a=(yes|no)\b/.exec(location.search), a=m&&m[1];
+  var msg=document.getElementById('pollMsg'), tot=document.getElementById('pollTotals');
+  function get(k){return fetch(API+'/get/'+NS+'/'+k).then(function(r){return r.json();}).then(function(d){return d.value>0?d.value:0;}).catch(function(){return 0;});}
+  function hit(k){return fetch(API+'/hit/'+NS+'/'+k).then(function(r){return r.json();}).catch(function(){});}
+  function totals(){Promise.all([get('poll-yes'),get('poll-no')]).then(function(v){var n=v[0]+v[1]; if(n>0) tot.textContent='So far: '+v[0].toLocaleString()+' Yes · '+v[1].toLocaleString()+' No';});}
+  var prev=null; try{prev=localStorage.getItem('arw_poll_ab1751');}catch(e){}
+  if(!a){ document.getElementById('pollHead').textContent='Community poll'; msg.textContent='Please choose an answer:'; document.getElementById('pollPick').style.display=''; totals(); return; }
+  if(prev){ msg.textContent='We already have your answer from this device. Thank you!'; totals(); return; }
+  try{localStorage.setItem('arw_poll_ab1751',a);}catch(e){}
+  hit('poll-'+a).then(function(){ msg.textContent='Your answer — '+(a==='yes'?'Yes':'No')+' — has been recorded. Thank you!'; totals(); });
+})();
+</script>
+<footer><div class="wrap">
+  <strong>Altadena Recovery Watch</strong> — a network of Altadena residents and organizations. Informal community group; not a nonprofit; no payments are processed on this site. Advocacy material — not legal advice.<br><br>
+  <a href="index.html">Home</a> · <a href="ab1751.html">AB 1751</a> · <a href="write.html">Write a Letter</a> · <a href="call.html">Call</a> · <a href="whoarewe.html">About</a> · <a href="sb1090-won.html">What we won: SB 1090</a> · <a href="press.html">Press</a> · <a href="#signup">Join the list</a> · <a href="mailto:hello@altadenarecoverywatch.com">hello@altadenarecoverywatch.com</a>
+</div></footer>
+</body>
+</html>

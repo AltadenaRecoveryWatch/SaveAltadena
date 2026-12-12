@@ -165,8 +165,36 @@ var CONFIG = {
     p5: 'Given the urgency, I respectfully request a clear plan of action and timeline before January 1, 2027.',
     p6: 'Please honor the intent of SB 1090 by giving Altadena the time it needs to recover and rebuild.',
     p7: 'Thank you for your continued leadership and commitment to our community.'
+  },
+  stateV2: {
+    subject: 'Urgent Request: Amend AB 1751 and Establish Comprehensive Disaster-Recovery Protections',
+    p1: 'Thank you for your support of Altadena following the Eaton Fire and for helping secure temporary disaster-recovery protections through SB 1090. I am deeply concerned that AB 1751, effective January 1, 2027, could undermine those hard-won protections.',
+    p2: 'AB 1751 allows qualifying developments with a density of 22.5 homes per acre in unincorporated Los Angeles County (a minimum, not a maximum), three-story townhomes, newly subdivided lots as small as 600 square feet and up to 150 homes per project, with ministerial approvals and without the same 75% urban infill requirement as SB 1123.',
+    mid: [
+      'Nearly two years after the fire, many of my neighbors remain displaced, struggling to resolve insurance claims and secure settlements. Uncertainty surrounding potential higher-density development is making their already difficult decisions about returning and rebuilding even more challenging.',
+      'Residential land made vacant or uninhabitable by a catastrophic natural disaster should not be classified as underutilized simply because a home was destroyed.',
+      'I recognize California’s need for additional housing and am not seeking a permanent exemption from state housing laws. I respectfully request your commitment to two specific legislative priorities:'
+    ],
+    asksBlock: [
+      '1. Immediate Action: Amend AB 1751',
+      'Begin work immediately to amend the definition of “underutilized” in AB 1751 to exclude residential properties destroyed or rendered uninhabitable by natural disasters during a designated recovery period. Prioritize this amendment when the Legislature reconvenes in January and ensure that this distinction is incorporated into future state housing legislation.',
+      '',
+      '2. Within Six Months: Establish Comprehensive Statewide Disaster-Recovery Protections',
+      'Develop and advance legislation that:',
+      '• Protects Altadena from applicable existing and future state-mandated higher-density development provisions through December 31, 2029, consistent with the intent of SB 1090.',
+      '• Establishes a minimum three-year moratorium on applicable state-mandated higher-density development provisions in communities experiencing significant residential loss due to natural disasters, beginning on the date of the disaster, with the possibility of an extension where recovery remains incomplete.'
+    ],
+    end: [
+      'No community recovering from a catastrophic natural disaster should have to repeatedly fight for exemptions each time a new housing law is enacted.',
+      'California’s housing objectives and disaster-recovery efforts should not come at the expense of one another. Displaced residents deserve a reasonable opportunity to return and rebuild their homes before additional density mandates are imposed on their communities.',
+      'I respectfully ask you to work together to address these two legislative priorities, honor the intent of SB 1090 and establish lasting protections for all California communities recovering from catastrophic natural disasters.',
+      'Thank you for your continued leadership and commitment to our community.'
+    ]
   }
 };
+/* Letter version: ?letter=2 uses stateV2 (pending working-group decision) */
+var LETTER_V2 = /[?&]letter=2\b/.test(location.search);
+if (LETTER_V2) { CONFIG.state.subject = CONFIG.stateV2.subject; }
 /* =================================== end CONFIG ===================================== */
 
 var NOMINATIM = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=';
@@ -258,7 +286,7 @@ function signature(d) {
 
 function buildStateLetter(d) {
   var c = CONFIG.state;
-  var parts = [c.salutation, '', c.p1, '', c.p2, ''];
+  var parts = LETTER_V2 ? [c.salutation, '', CONFIG.stateV2.p1, '', CONFIG.stateV2.p2, ''] : [c.salutation, '', c.p1, '', c.p2, ''];
   var personal = [];
   var rel = REL[d.rel];
   if (rel) personal.push('I am ' + rel + '.');
@@ -268,9 +296,17 @@ function buildStateLetter(d) {
   var note = (d.note || '').trim();
   if (note) personal.push(/[.!?]$/.test(note) ? note : note + '.');
   if (personal.length) parts.push(personal.join(' '), '');
-  parts.push(c.p3, '', c.askIntro);
-  c.asks.forEach(function (x) { parts.push('• ' + x); });
-  parts.push('', c.p5, '', c.p6, '', c.p7, '');
+  if (LETTER_V2) {
+    var v = CONFIG.stateV2;
+    v.mid.forEach(function (x) { parts.push(x, ''); });
+    v.asksBlock.forEach(function (x) { parts.push(x); });
+    parts.push('');
+    v.end.forEach(function (x) { parts.push(x, ''); });
+  } else {
+    parts.push(c.p3, '', c.askIntro);
+    c.asks.forEach(function (x) { parts.push('• ' + x); });
+    parts.push('', c.p5, '', c.p6, '', c.p7, '');
+  }
   var name = (d.first + ' ' + d.last).trim();
   var sig = 'Respectfully,\n' + name;
   if (d.parcel && d.parcel.address) sig += '\n' + d.parcel.address;
