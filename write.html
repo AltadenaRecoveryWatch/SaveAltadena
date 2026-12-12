@@ -318,11 +318,24 @@ function gmailUrl(to, cc, subject, body) {
     '&su=' + encodeURIComponent(subject) +
     '&body=' + encodeURIComponent(body);
 }
+/* Some mail apps (e.g. Yahoo) garble non-ASCII characters in mailto links,
+   so the email-app link uses plain ASCII punctuation and letters. */
+function asciiSafe(t) {
+  return String(t)
+    .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201F\u2033]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2022\u00B7]/g, '-')
+    .replace(/\u00A0/g, ' ')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x00-\x7F]/g, '');
+}
 function mailtoUrl(to, cc, subject, body) {
   return 'mailto:' + to.map(encodeURIComponent).join(',') +
     '?cc=' + encodeURIComponent(cc.join(',')) +
-    '&subject=' + encodeURIComponent(subject) +
-    '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
+    '&subject=' + encodeURIComponent(asciiSafe(subject)) +
+    '&body=' + encodeURIComponent(asciiSafe(body).replace(/\r?\n/g, '\r\n'));
 }
 
 /* ---------- page code ---------- */
