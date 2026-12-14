@@ -321,11 +321,20 @@ function buildStateLetter(d) {
   return parts.join('\n');
 }
 
+/* Keep the Gmail link short: Google rejects very long links ("Bad Request,
+   Error 400") for some users, so spaces become "+" and curly punctuation
+   becomes plain punctuation (accented letters stay). */
+function gq(t) {
+  return encodeURIComponent(String(t)
+    .replace(/[\u2018\u2019\u201B]/g, "'").replace(/[\u201C\u201D\u201F]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...')
+    .replace(/\u2022/g, '-').replace(/\u00A0/g, ' ')).replace(/%20/g, '+');
+}
 function gmailUrl(to, cc, subject, body) {
-  return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to.join(',')) +
-    '&cc=' + encodeURIComponent(cc.join(',')) +
-    '&su=' + encodeURIComponent(subject) +
-    '&body=' + encodeURIComponent(body);
+  return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + gq(to.join(',')) +
+    '&cc=' + gq(cc.join(',')) +
+    '&su=' + gq(subject) +
+    (body === null ? '' : '&body=' + gq(body));
 }
 /* Some mail apps (e.g. Yahoo) garble non-ASCII characters in mailto links,
    so the email-app link uses plain ASCII punctuation and letters. */
@@ -659,6 +668,17 @@ function letterCard(key, cfg, text, subject) {
   row.appendChild(g); row.appendChild(m); row.appendChild(c);
   wrap.appendChild(row);
   wrap.appendChild(st);
+  var fb = el('p', { 'class': 'fine' });
+  fb.appendChild(document.createTextNode('Gmail shows “Bad Request” or “Error 400”? '));
+  var fbBtn = el('button', { type: 'button', 'class': 'reset' }, 'Copy my letter and open a blank Gmail email');
+  fbBtn.addEventListener('click', function () {
+    var su = sj.value.trim() || cfg.subject;
+    copyText(ta.value, st);
+    st.textContent = 'Your letter is copied. In Gmail, click in the message box and paste (Ctrl+V, or Cmd+V on a Mac).';
+    window.open(gmailUrl(cfg.to, CONFIG.cc, su, null), '_blank', 'noopener');
+  });
+  fb.appendChild(fbBtn);
+  wrap.appendChild(fb);
   return wrap;
 }
 
