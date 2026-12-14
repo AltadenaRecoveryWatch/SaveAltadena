@@ -35,6 +35,10 @@
 .lw .addr{font-size:14.5px;margin:2px 0;word-break:break-word;}
 .lw .addr b{font-weight:700;}
 .lw .letter textarea{min-height:300px;margin-top:8px;}
+.lw .letter input[type=text]{margin-top:4px;}
+.lw .subjopts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;}
+.lw .subjopt{font:inherit;font-size:14px;text-align:left;padding:8px 12px;min-height:40px;border:1.5px solid #cdb9b0;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;}
+.lw .subjopt[aria-pressed=true]{border-color:var(--coral);background:#fdeee8;font-weight:600;}
 .lw .sendrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
 .lw .status{font-size:14px;color:var(--green);min-height:20px;margin-top:6px;}
 .lw .stepnum{display:inline-block;background:var(--navy);color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-size:15px;margin-right:8px;font-weight:700;}
@@ -167,6 +171,11 @@ var CONFIG = {
   },
   stateV2: {
     subject: 'Urgent Request: Amend AB 1751 and Establish Comprehensive Disaster-Recovery Protections',
+    subjects: [
+      'Urgent Request: Amend AB 1751 and Establish Comprehensive Disaster-Recovery Protections',
+      'Altadena Resident: Please Amend AB 1751 to Protect Our Recovery',
+      'Protect Fire-Destroyed Homes from AB 1751 Redevelopment'
+    ],
     p1: 'Thank you for your support of Altadena following the Eaton Fire and for helping secure temporary disaster-recovery protections through SB 1090. I am deeply concerned that AB 1751, effective January 1, 2027, could undermine those hard-won protections.',
     p2: 'AB 1751 creates a separate development pathway for townhomes outside SB 1090’s moratorium. It allows development at density levels exceeding those that would have been possible under SB 1123 without the moratorium.',
     mid: [
@@ -192,7 +201,7 @@ var CONFIG = {
 };
 /* Letter version: ?letter=2 uses stateV2 (pending working-group decision) */
 var LETTER_V2 = !/[?&]letter=1\b/.test(location.search);
-if (LETTER_V2) { CONFIG.state.subject = CONFIG.stateV2.subject; }
+if (LETTER_V2) { CONFIG.state.subject = CONFIG.stateV2.subject; CONFIG.state.subjects = CONFIG.stateV2.subjects; }
 /* =================================== end CONFIG ===================================== */
 
 var NOMINATIM = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=';
@@ -356,7 +365,7 @@ function readForm() {
 function save() {
   try {
     var d = readForm();
-    d.letters = { state: ($('ta-state') || {}).value, county: ($('ta-county') || {}).value };
+    d.letters = { state: ($('ta-state') || {}).value, county: ($('ta-county') || {}).value, subject: ($('subj-state') || {}).value };
     d.lettersShown = !$('step4').hidden;
     localStorage.setItem(STORE, JSON.stringify(d));
   } catch (e) {}
@@ -604,12 +613,31 @@ function copyText(text, statusEl) {
   }
 }
 
-function letterCard(key, cfg, text) {
+function letterCard(key, cfg, text, subject) {
   var wrap = el('div', { 'class': 'letter', id: 'letter-' + key });
   wrap.appendChild(el('h3', null, cfg.label));
   wrap.appendChild(addrBlock('To:', cfg.to.join(', ') + '  (' + cfg.toNames + ')'));
   wrap.appendChild(addrBlock('CC:', CONFIG.cc.join(', ')));
-  wrap.appendChild(addrBlock('Subject:', cfg.subject));
+  var sl = el('label', { 'for': 'subj-' + key, 'class': 'addr' });
+  sl.appendChild(el('b', null, 'Subject: '));
+  sl.appendChild(document.createTextNode('pick one, or write your own'));
+  wrap.appendChild(sl);
+  var opts = cfg.subjects || [cfg.subject];
+  var chips = el('div', { 'class': 'subjopts', role: 'group', 'aria-label': 'Subject line options' });
+  var sj = el('input', { type: 'text', id: 'subj-' + key, 'aria-label': 'Email subject' });
+  sj.value = subject || opts[0];
+  opts.forEach(function (o) {
+    var b = el('button', { type: 'button', 'class': 'subjopt' }, o);
+    b.addEventListener('click', function () { sj.value = o; mark(); sj.dispatchEvent(new Event('input')); });
+    chips.appendChild(b);
+  });
+  function mark() {
+    chips.querySelectorAll('.subjopt').forEach(function (b) { b.setAttribute('aria-pressed', b.textContent === sj.value ? 'true' : 'false'); });
+  }
+  sj.addEventListener('input', function () { mark(); save(); });
+  mark();
+  wrap.appendChild(chips);
+  wrap.appendChild(sj);
   var ta = el('textarea', { id: 'ta-' + key, 'aria-label': cfg.label + ' letter text', rows: '14' });
   ta.value = text;
   ta.addEventListener('input', save);
@@ -620,10 +648,12 @@ function letterCard(key, cfg, text) {
   var c = el('button', { 'class': 'btn line', type: 'button', id: 'copy-' + key }, 'Copy letter');
   var st = el('div', { 'class': 'status', 'aria-live': 'polite' });
   function refresh() {
-    g.href = gmailUrl(cfg.to, CONFIG.cc, cfg.subject, ta.value);
-    m.href = mailtoUrl(cfg.to, CONFIG.cc, cfg.subject, ta.value);
+    var su = sj.value.trim() || cfg.subject;
+    g.href = gmailUrl(cfg.to, CONFIG.cc, su, ta.value);
+    m.href = mailtoUrl(cfg.to, CONFIG.cc, su, ta.value);
   }
   ta.addEventListener('input', refresh);
+  sj.addEventListener('input', refresh);
   c.addEventListener('click', function () { copyText(ta.value, st); });
   refresh();
   row.appendChild(g); row.appendChild(m); row.appendChild(c);
@@ -635,7 +665,7 @@ function letterCard(key, cfg, text) {
 function renderLetters(texts) {
   var box = $('letters');
   box.textContent = '';
-  box.appendChild(letterCard('state', CONFIG.state, texts.state));
+  box.appendChild(letterCard('state', CONFIG.state, texts.state, texts.subject));
   $('ccShow').textContent = CONFIG.cc.join(', ');
   $('step4').hidden = false;
 }
@@ -649,7 +679,7 @@ function make(scroll) {
     return;
   }
   msg.textContent = '';
-  renderLetters({ state: buildStateLetter(d) });
+  renderLetters({ state: buildStateLetter(d), subject: ($('subj-state') || {}).value });
   save();
   if (scroll) $('step4').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
